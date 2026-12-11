@@ -630,6 +630,15 @@
     setTimeout(() => { commitText(first); maybeSeal(); }, 600);
   });
 
+  // 디버그: ?debug=1 이면 계산된 조판 값을 읽을 수 있게 한다
+  if (new URLSearchParams(location.search).has("debug")) {
+    window.__ink = {
+      get W() { return W; }, get H() { return H; },
+      get size() { return Math.max(56, Math.min(H * 0.215, W * 0.17)); },
+      queue, state
+    };
+  }
+
   layout();
   requestAnimationFrame(frame);
 })();
