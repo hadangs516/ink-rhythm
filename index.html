@@ -451,24 +451,30 @@
   function commitText(text) {
     queue.length = 0;
     const chars = Array.from(text.trim()).filter((c) => c.trim());
-    const size = Math.max(64, Math.min(W, H) * 0.185);
-    const colW = size * 1.12, rowH = size * 1.04;
-    const marginX = Math.min(W * 0.08, size * 0.6);
-    const marginY = Math.min(H * 0.10, size * 0.55);
-    const perCol = Math.max(1, Math.floor((H - marginY * 2) / rowH));
-    let x = W - marginX - colW * 0.5;
-    let y = marginY + size * 0.5;
+    if (!chars.length) return;
+    const size = Math.max(56, Math.min(H * 0.205, W * 0.15));
+    const colW = size * 1.06, rowH = size * 1.03;
+    const padX = Math.max(20, size * 0.42);
+    const padY = Math.max(52, size * 0.34);          // 위: 제목, 아래: 조작 막대를 피한다
+    const bottomPad = Math.max(96, size * 0.5);
+    const perCol = Math.max(1, Math.floor((H - padY - bottomPad) / rowH));
+    let x = W - padX - size / 2;
+    let y = padY + size / 2;
     let count = 0;
     for (const ch of chars) {
       const code = ch.codePointAt(0);
       if (code < 0xAC00 || code > 0xD7A3) continue;
-      if (count >= perCol) { x -= colW * 1.15; y = marginY + size * 0.5; count = 0; }
-      if (x < marginX) break;
+      if (count >= perCol) {
+        x -= colW;
+        y = padY + size / 2;
+        count = 0;
+      }
+      if (x - size / 2 < padX) break;
       queue.push({ code, x, y, size });
       y += rowH; count++;
     }
     if (!queue.length) return;
-    const step = Math.max(180, Math.min(420, 2600 / queue.length));
+    const step = Math.max(170, Math.min(420, 2400 / queue.length));
     queue.forEach((item, i) => setTimeout(() => {
       stampSyllable(item.code, item.x, item.y, item.size);
     }, i * step));
