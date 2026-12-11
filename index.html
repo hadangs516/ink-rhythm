@@ -621,6 +621,7 @@
     if (e.key === "Enter") {
       const t = input.value.trim();
       if (!t) return;
+      clearPaper();          // 새 문장은 새 종이에 쓴다
       commitText(t);
       document.getElementById("poem").textContent = t;
       document.getElementById("colophonText").textContent = t;
