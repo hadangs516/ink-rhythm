@@ -326,8 +326,8 @@
 
   function stampDot(ctx, x, y, w, r, alpha) {
     // 바깥 번짐
-    ctx.globalAlpha = 0.030 * alpha;
-    ctx.beginPath(); ctx.arc(x, y, w * (1.35 + r() * 0.45), 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.020 * alpha;
+    ctx.beginPath(); ctx.arc(x, y, w * (1.18 + r() * 0.35), 0, 7); ctx.fill();
     // 몸통(여러 겹으로 농담을 만든다)
     for (let k = 0; k < 3; k++) {
       ctx.globalAlpha = (0.085 + k * 0.045) * alpha;
@@ -477,6 +477,8 @@
   // ---------------------------------------------------------------- 문장 → 종이
   // 붓이 지나가는 순서대로 음이 나도록 예약한다
   const queue = [];
+  function queueLen(chars) { return Math.min(chars.length, 99); }
+
   function commitText(text) {
     queue.length = 0;
     const chars = Array.from(text.trim()).filter((c) => c.trim());
@@ -488,17 +490,20 @@
     const bottomPad = Math.max(96, size * 0.5);
     const avail = H - padY - bottomPad;
     const perCol = Math.max(1, Math.floor((avail + size * 0.2) / rowH));
-    const rowStep = perCol > 1 ? Math.min(size * 1.42, (avail - size) / (perCol - 1)) : rowH;
+    const rowStep = Math.min(size * 1.16, rowH);
     const colStep = colW;
+    // 한 기둥의 높이를 계산해 화면 세로 가운데에 놓는다
+    const colHeight = (Math.min(perCol, queueLen(chars)) - 1) * rowStep + size;
     let x = W - padX - size / 2;
-    let y = padY + size / 2;
+    const startY = Math.max(padY, (H - colHeight) / 2) + size / 2;
+    let y = startY;
     let count = 0;
     for (const ch of chars) {
       const code = ch.codePointAt(0);
       if (code < 0xAC00 || code > 0xD7A3) continue;
       if (count >= perCol) {
         x -= colStep;
-        y = padY + size / 2;
+        y = startY;
         count = 0;
       }
       if (x - size / 2 < padX) break;
