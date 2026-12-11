@@ -292,12 +292,26 @@
       }
       return;
     }
-    const pts = resample(stroke.pts, Math.max(1.1, width * 0.16));
+    const pts = resample(stroke.pts, Math.max(1.1, width * 0.14));
+    const wob = r() * 6.283;
     for (const [x, y, t] of pts) {
       // 붓의 압력: 시작은 눌리고, 중간이 가장 두껍고, 끝은 뾰족하게
-      const taper = 0.45 + 0.55 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.55);
-      const j = width * 0.16;
-      stampDot(ctx, x + (r() - 0.5) * j, y + (r() - 0.5) * j, width * taper, r, alpha);
+      const taper = 0.38 + 0.72 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.45);
+      const j = width * 0.18;
+      // 획이 완전히 곧지 않게 아주 느린 흔들림을 준다
+      const sway = Math.sin(t * 5.1 + wob) * width * 0.055;
+      const dry = r() < 0.045 && t > 0.72;   // 끝에서 살짝 갈라지는 붓털
+      if (!dry) {
+        stampDot(ctx, x + (r() - 0.5) * j + sway, y + (r() - 0.5) * j, width * taper, r, alpha);
+        // 젖은 쪽 가장자리(한쪽으로 먹이 몰린 자리)
+        if (r() < 0.35) {
+          ctx.globalAlpha = 0.10 * alpha;
+          ctx.beginPath();
+          ctx.arc(x + width * 0.42 + sway, y + width * 0.1, width * taper * 0.55, 0, 7);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
     }
     // 붓을 대고 뗀 자리의 먹 방울
     const ends = [stroke.pts[0], stroke.pts[stroke.pts.length - 1]];
