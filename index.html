@@ -391,12 +391,15 @@
 
   function paint(s, ctx = ictx) {
     const w = s.width || s.size * 0.085;
+    // x, y 는 글자 상자의 중심이다(붓이 닿는 자리 계산과 맞추기 위해)
+    const ox = s.free ? 0 : s.x - s.size / 2;
+    const oy = s.free ? 0 : s.y - s.size / 2;
     s.prims.forEach((prim, i) => {
       if (prim.circle) {
-        drawStroke(ctx, { circle: [s.x + prim.circle[0] * s.size, s.y + prim.circle[1] * s.size, prim.circle[2] * s.size] },
+        drawStroke(ctx, { circle: [ox + prim.circle[0] * s.size, oy + prim.circle[1] * s.size, prim.circle[2] * s.size] },
           { width: w, seed: s.seed + 7 * i, alpha: s.alpha });
       } else {
-        const pts = prim.pts.map(([px, py]) => s.free ? [px, py] : [s.x + px * s.size, s.y + py * s.size]);
+        const pts = prim.pts.map(([px, py]) => [ox + px * s.size, oy + py * s.size]);
         drawStroke(ctx, { pts }, { width: w, seed: s.seed + 137 * i, alpha: s.alpha });
       }
     });
