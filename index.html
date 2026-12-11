@@ -452,9 +452,9 @@
     queue.length = 0;
     const chars = Array.from(text.trim()).filter((c) => c.trim());
     if (!chars.length) return;
-    const size = Math.max(56, Math.min(H * 0.205, W * 0.15));
+    const size = Math.max(56, Math.min(H * 0.215, W * 0.17));
     const colW = size * 1.06, rowH = size * 1.03;
-    const padX = Math.max(20, size * 0.42);
+    const padX = Math.max(24, size * 0.62);
     const padY = Math.max(52, size * 0.34);          // 위: 제목, 아래: 조작 막대를 피한다
     const bottomPad = Math.max(96, size * 0.5);
     const perCol = Math.max(1, Math.floor((H - padY - bottomPad) / rowH));
